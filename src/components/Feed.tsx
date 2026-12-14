@@ -1,0 +1,15 @@
+import type { Post } from '../types'
+import { PostCard } from './PostCard'
+
+interface FeedProps {
+  posts: Post[]
+}
+
+export function Feed({ posts }: FeedProps) {
+  return (
+    <section className="feed" aria-labelledby="feed-title">
+      <h2 id="feed-title">Fil d’actualité</h2>
+      {posts.map((post) => <PostCard key={post.id} post={post} />)}
+    </section>
+  )
+}
