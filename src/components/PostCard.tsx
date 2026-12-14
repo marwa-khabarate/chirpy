@@ -3,6 +3,7 @@ import { ImagePostBody } from './ImagePostBody'
 import { PostActions } from './PostActions'
 import { PostBody } from './PostBody'
 import { PostHeader } from './PostHeader'
+import './PostCard.css'
 
 interface PostCardProps {
   post: Post

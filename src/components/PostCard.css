@@ -1,0 +1,59 @@
+.post-card {
+  display: grid;
+  gap: .85rem;
+  padding: clamp(1rem, 3vw, 1.35rem);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.post-header {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  flex-wrap: wrap;
+}
+
+.post-identity { display: grid; }
+
+.post-identity span,
+.post-header time {
+  color: var(--muted);
+  font-size: .86rem;
+}
+
+.post-header time { margin-inline-start: auto; }
+
+.post-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.post-body { display: grid; gap: .8rem; }
+
+.post-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  max-height: 22rem;
+  object-fit: cover;
+  border-radius: .7rem;
+}
+
+.post-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--border);
+}
+
+.post-actions button {
+  padding: .25rem .65rem;
+  border: 0;
+  border-radius: 1rem;
+  background: #eef4f0;
+  color: var(--muted);
+  font-size: .82rem;
+}

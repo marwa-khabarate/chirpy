@@ -1,5 +1,6 @@
 import type { User } from '../types'
 import { SuggestionRow } from './SuggestionRow'
+import './Sidebar.css'
 
 interface SidebarProps {
   users: User[]

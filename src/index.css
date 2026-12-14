@@ -1,1 +1,17 @@
+:root {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #182b26;
+  background: #f4f6f1;
+  font-synthesis: none;
+  line-height: 1.5;
+  --surface: #fff;
+  --border: #dce4dc;
+  --muted: #52645c;
+  --accent: #185c46;
+}
 
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, p { margin: 0; }
+h2 { font-size: 1.35rem; letter-spacing: -.025em; line-height: 1.2; }
+button { font: inherit; }
