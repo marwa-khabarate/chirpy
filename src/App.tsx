@@ -1,5 +1,14 @@
+import { Feed } from './components/Feed'
+import { Header } from './components/Header'
+import { posts } from './data/seed'
+
 function App() {
-  return <main><h1>Chirpy</h1></main>
+  return (
+    <>
+      <Header />
+      <main><Feed posts={posts} /></main>
+    </>
+  )
 }
 
 export default App
