@@ -6,7 +6,7 @@ export interface User {
   bio: string
 }
 
-export interface Post {
+interface PostFields {
   id: string
   author: User
   content: string
@@ -14,3 +14,15 @@ export interface Post {
   likes: number
   comments: number
 }
+
+interface TextPost extends PostFields {
+  kind: 'text'
+}
+
+interface ImagePost extends PostFields {
+  kind: 'image'
+  imageUrl: string
+  imageAlt: string
+}
+
+export type Post = TextPost | ImagePost
