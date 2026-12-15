@@ -1,59 +1,64 @@
+/* Carte d'un post : PostHeader, PostBody et PostActions vivent dedans. */
 .post-card {
-  display: grid;
-  gap: .85rem;
-  padding: clamp(1rem, 3vw, 1.35rem);
-  border: 1px solid var(--border);
-  border-radius: 1rem;
-  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--duration) var(--ease);
+  animation: post-in 240ms var(--ease) both; /* apparition douce d'un post ajouté (jour 2) */
 }
 
-.post-header {
+.post-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+@keyframes post-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* --- PostHeader --- */
+.post-card__header {
   display: flex;
   align-items: center;
-  gap: .7rem;
-  flex-wrap: wrap;
+  gap: var(--space-3);
 }
 
-.post-identity { display: grid; }
-
-.post-identity span,
-.post-header time {
-  color: var(--muted);
-  font-size: .86rem;
+.post-card__meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
-.post-header time { margin-inline-start: auto; }
-
-.post-text {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+.post-card__name {
+  font-weight: 500;
 }
 
-.post-body { display: grid; gap: .8rem; }
+.post-card__sub {
+  font-size: 14px;
+  color: var(--c-text-muted);
+}
+
+/* --- PostBody --- */
+.post-card__body {
+  font-size: 16px;
+  white-space: pre-wrap; /* respecte les retours à la ligne saisis */
+  overflow-wrap: anywhere; /* coupe les URL et mots très longs */
+}
+
+.post-body { display: grid; gap: var(--space-3); }
 
 .post-image {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 10;
   max-height: 22rem;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
-  border-radius: .7rem;
-}
-
-.post-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .5rem;
-  padding-top: .75rem;
-  border-top: 1px solid var(--border);
-}
-
-.post-actions button {
-  padding: .25rem .65rem;
-  border: 0;
-  border-radius: 1rem;
-  background: #eef4f0;
-  color: var(--muted);
-  font-size: .82rem;
+  border-radius: var(--radius-md);
 }

@@ -27,6 +27,8 @@ const ines: User = {
 
 export const users: User[] = [alice, bob, ines]
 
+export const currentUser: User = alice
+
 export const posts: Post[] = [
   {
     id: 'p-5',
@@ -36,6 +38,7 @@ export const posts: Post[] = [
     author: ines,
     content: 'Une pause loin de l’écran, dans les montagnes du Haut Atlas.',
     createdAt: '2026-12-14T11:10:00Z',
+    likedByMe: false,
     likes: 24,
     comments: 4,
   },
@@ -45,6 +48,7 @@ export const posts: Post[] = [
     author: alice,
     content: 'J’ai découpé ma première carte de post en trois composants. App.tsx est déjà plus lisible.',
     createdAt: '2026-12-14T10:50:00Z',
+    likedByMe: true,
     likes: 15,
     comments: 2,
   },
@@ -54,6 +58,7 @@ export const posts: Post[] = [
     author: ines,
     content: 'Les initiales prennent le relais quand un profil n’a pas encore de photo.',
     createdAt: '2026-12-14T10:05:00Z',
+    likedByMe: false,
     likes: 12,
     comments: 1,
   },
@@ -63,6 +68,7 @@ export const posts: Post[] = [
     author: bob,
     content: 'JSX, c’est juste du JavaScript.',
     createdAt: '2026-12-14T09:10:00Z',
+    likedByMe: false,
     likes: 7,
     comments: 0,
   },
@@ -72,6 +78,7 @@ export const posts: Post[] = [
     author: alice,
     content: 'Premier post sur Chirpy !',
     createdAt: '2026-12-14T08:30:00Z',
+    likedByMe: true,
     likes: 42,
     comments: 3,
   },

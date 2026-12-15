@@ -1,6 +1,6 @@
 import type { User } from '../types'
 import { SuggestionRow } from './SuggestionRow'
-import './Sidebar.css'
+import './SuggestionList.css'
 
 interface SidebarProps {
   users: User[]
@@ -8,9 +8,9 @@ interface SidebarProps {
 
 export function Sidebar({ users }: SidebarProps) {
   return (
-    <section className="sidebar" aria-labelledby="suggestions-title">
-      <h2 id="suggestions-title">Qui suivre</h2>
-      <ul>
+    <section className="suggestions" aria-labelledby="suggestions-title">
+      <h2 id="suggestions-title" className="suggestions__title">Qui suivre</h2>
+      <ul className="suggestions__list">
         {users.map((user) => <SuggestionRow key={user.id} user={user} />)}
       </ul>
     </section>

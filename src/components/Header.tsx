@@ -2,11 +2,12 @@ import './Header.css'
 
 export function Header() {
   return (
-    <header className="site-header">
-      <div className="site-header-inner">
-        <h1>Chirpy<span aria-hidden="true">.</span></h1>
-        <p>Les petites nouvelles du jour.</p>
+    <div className="header">
+      <span className="header__logo" aria-hidden="true">C</span>
+      <div>
+        <h1 className="header__title">Chirpy</h1>
+        <p className="header__tagline">Les petites nouvelles du jour.</p>
       </div>
-    </header>
+    </div>
   )
 }

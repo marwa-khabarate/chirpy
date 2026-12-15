@@ -1,14 +1,19 @@
 .feed {
-  display: grid;
-  gap: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
-.feed h2 { margin-bottom: .25rem; }
-
+/* État vide : un message, pas une zone blanche */
 .feed-empty {
-  padding: 1.25rem;
-  border: 1px dashed var(--border);
-  border-radius: .9rem;
-  background: var(--surface);
-  color: var(--muted);
+  padding: var(--space-6) var(--space-5);
+  border: 2px dashed var(--c-border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+  color: var(--c-text-muted);
+}
+
+.feed-empty__title {
+  font-weight: 500;
+  color: var(--c-text);
 }

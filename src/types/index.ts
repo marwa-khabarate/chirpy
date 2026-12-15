@@ -11,6 +11,7 @@ interface PostFields {
   author: User
   content: string
   createdAt: string
+  likedByMe: boolean
   likes: number
   comments: number
 }
