@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
-import type { SubmitEvent } from 'react'
+import type { KeyboardEvent, SubmitEvent } from 'react'
 import { MAX_POST_LENGTH, PostSchema } from '../schemas/post'
+import { Field } from './Field'
 import './NewPostForm.css'
 
 interface NewPostFormProps {
@@ -12,6 +13,7 @@ export function NewPostForm({ onCreate }: NewPostFormProps) {
   const [error, setError] = useState<string | null>(null)
   const fieldId = useId()
   const counterId = `${fieldId}-count`
+  const hintId = `${fieldId}-hint`
   const errorId = `${fieldId}-error`
 
   const remaining = MAX_POST_LENGTH - content.length
@@ -20,8 +22,7 @@ export function NewPostForm({ onCreate }: NewPostFormProps) {
     ? `${-remaining} caractère${remaining === -1 ? '' : 's'} en trop`
     : `${remaining} caractère${remaining === 1 ? ' restant' : 's restants'}`
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
+  function publish() {
     const result = PostSchema.safeParse({ content })
 
     if (!result.success) {
@@ -34,21 +35,34 @@ export function NewPostForm({ onCreate }: NewPostFormProps) {
     setError(null)
   }
 
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    publish()
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) {
+      event.preventDefault()
+      if (!event.repeat) publish()
+    }
+  }
+
   return (
     <form className="post-form" onSubmit={handleSubmit} noValidate>
-      <label htmlFor={fieldId}>Nouvelle publication</label>
-      <textarea
-        id={fieldId}
-        rows={3}
-        value={content}
-        aria-invalid={error !== null}
-        aria-describedby={error ? `${counterId} ${errorId}` : counterId}
-        onChange={(event) => {
-          setContent(event.currentTarget.value)
-          setError(null)
-        }}
-      />
-      {error && <p id={errorId} className="field__error" role="alert">{error}</p>}
+      <Field id={fieldId} label="Nouvelle publication" hint={`${MAX_POST_LENGTH} caractères maximum`} error={error}>
+        <textarea
+          id={fieldId}
+          rows={3}
+          value={content}
+          aria-invalid={error !== null}
+          aria-describedby={error ? `${hintId} ${counterId} ${errorId}` : `${hintId} ${counterId}`}
+          onChange={(event) => {
+            setContent(event.currentTarget.value)
+            setError(null)
+          }}
+          onKeyDown={handleKeyDown}
+        />
+      </Field>
       <div className="post-form__footer">
         <span id={counterId} className={`post-form__counter ${counterTone}`}>{counterText}</span>
         <button className="btn btn--primary" type="submit" disabled={!content.trim()}>Poster</button>

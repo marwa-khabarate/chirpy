@@ -3,9 +3,11 @@ import { Avatar } from './Avatar'
 
 interface SuggestionRowProps {
   user: User
+  followed: boolean
+  onToggleFollow: () => void
 }
 
-export function SuggestionRow({ user }: SuggestionRowProps) {
+export function SuggestionRow({ user, followed, onToggleFollow }: SuggestionRowProps) {
   return (
     <li className="user-row">
       <Avatar user={user} size={38} />
@@ -13,7 +15,15 @@ export function SuggestionRow({ user }: SuggestionRowProps) {
         <strong className="user-row__name">{user.displayName}</strong>
         <span className="user-row__handle">@{user.username}</span>
       </span>
-      <button type="button" className="btn btn--outline btn--sm" disabled>Suivre</button>
+      <button
+        type="button"
+        className="btn btn--outline btn--sm"
+        aria-label={`Suivre ${user.displayName}`}
+        aria-pressed={followed}
+        onClick={onToggleFollow}
+      >
+        {followed ? 'Suivi' : 'Suivre'}
+      </button>
     </li>
   )
 }

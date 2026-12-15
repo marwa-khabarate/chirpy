@@ -9,10 +9,6 @@
   box-shadow: var(--shadow-sm);
 }
 
-.post-form label {
-  font-weight: 600;
-}
-
 .post-form textarea {
   display: block;
   width: 100%;
@@ -43,4 +39,4 @@
 }
 
 .post-form__counter.is-warning { color: var(--c-warning); }
-.post-form__counter.is-over, .field__error { color: var(--c-error); }
+.post-form__counter.is-over { color: var(--c-error); }

@@ -48,3 +48,6 @@
   color: var(--c-text-muted);
   font-size: 14px;
 }
+
+.post-actions__delete { margin-inline-start: auto; }
+.post-actions__delete:hover { color: var(--c-error); }
