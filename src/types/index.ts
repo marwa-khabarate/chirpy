@@ -13,6 +13,7 @@ export interface Post {
   createdAt: string
   likes: number
   likedByMe: boolean
+  favoritedByMe?: boolean
 }
 
 export type SortMode = 'recent' | 'popular'

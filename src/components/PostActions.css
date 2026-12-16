@@ -44,10 +44,15 @@
 
 .post-actions { flex-wrap: wrap; align-items: center; }
 
-.post-actions__count {
-  color: var(--c-text-muted);
-  font-size: 14px;
+
+.post-card__owner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  margin-inline-start: auto;
 }
 
-.post-actions__delete { margin-inline-start: auto; }
+.post-actions__btn:disabled {
+  opacity: .5;
+  cursor: default;
+}
 .post-actions__delete:hover { color: var(--c-error); }

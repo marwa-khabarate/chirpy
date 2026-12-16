@@ -1,0 +1,82 @@
+diff --git a/src/routes/posts.ts b/src/routes/posts.ts
+index 056931a..89d7ac9 100644
+--- a/src/routes/posts.ts
++++ b/src/routes/posts.ts
+@@ -2,0 +3 @@ import { Router } from "express";
++import type { Request, Response } from "express";
+@@ -88,0 +90,61 @@ router.post("/:id/like", optionalAuth, requireAuth, (req, res) => {
++
++function findOwnedPost(req: Request, res: Response) {
++  const post = store.posts.get(req.params.id);
++  if (!post) {
++    res.status(404).json({ error: "Post introuvable" });
++    return;
++  }
++  if (post.authorId !== req.auth?.sub) {
++    res.status(403).json({ error: "Cette publication ne vous appartient pas" });
++    return;
++  }
++  return post;
++}
++
++router.patch("/:id", optionalAuth, requireAuth, (req, res) => {
++  const post = findOwnedPost(req, res);
++  if (!post) return;
++
++  const parsed = createPostSchema.safeParse(req.body);
++  if (!parsed.success) {
++    res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Payload invalide" });
++    return;
++  }
++  const author = store.users.get(post.authorId);
++  if (!author) {
++    res.status(500).json({ error: "Auteur manquant" });
++    return;
++  }
++  post.content = parsed.data.content;
++  res.json(toPostView(post, author, req.auth?.sub));
++});
++
++router.delete("/:id", optionalAuth, requireAuth, (req, res) => {
++  const post = findOwnedPost(req, res);
++  if (!post) return;
++
++  store.posts.delete(post.id);
++  res.status(204).end();
++});
++
++router.post("/:id/favorite", optionalAuth, requireAuth, (req, res) => {
++  const post = store.posts.get(req.params.id);
++  if (!post) {
++    res.status(404).json({ error: "Post introuvable" });
++    return;
++  }
++  const author = store.users.get(post.authorId);
++  if (!author) {
++    res.status(500).json({ error: "Auteur manquant" });
++    return;
++  }
++
++  const userId = req.auth!.sub;
++  const favorites = post.favoritedBy ?? [];
++  post.favoritedBy = favorites.includes(userId)
++    ? favorites.filter((id) => id !== userId)
++    : [...favorites, userId];
++
++  res.json(toPostView(post, author, userId));
++});
++
+diff --git a/src/types.ts b/src/types.ts
+index fc97074..ae50b2a 100644
+--- a/src/types.ts
++++ b/src/types.ts
+@@ -23,0 +24 @@ export interface Post {
++  favoritedBy?: string[];
+@@ -32,0 +34 @@ export interface PostView {
++  favoritedByMe: boolean;
+diff --git a/src/views.ts b/src/views.ts
+index 9e28132..5a6f027 100644
+--- a/src/views.ts
++++ b/src/views.ts
+@@ -19,0 +20 @@ export function toPostView(post: Post, author: User, currentUserId: string | und
++    favoritedByMe: currentUserId !== undefined && (post.favoritedBy?.includes(currentUserId) ?? false),

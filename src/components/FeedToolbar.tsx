@@ -7,9 +7,11 @@ interface FeedToolbarProps {
   onQueryChange: (query: string) => void
   sortMode: SortMode
   onSortChange: (mode: SortMode) => void
+  favoritesOnly: boolean
+  onToggleFavorites: () => void
 }
 
-export function FeedToolbar({ query, onQueryChange, sortMode, onSortChange }: FeedToolbarProps) {
+export function FeedToolbar({ query, onQueryChange, sortMode, onSortChange, favoritesOnly, onToggleFavorites }: FeedToolbarProps) {
   const searchId = useId()
 
   return (
@@ -31,6 +33,7 @@ export function FeedToolbar({ query, onQueryChange, sortMode, onSortChange }: Fe
           Populaires
         </button>
       </div>
+      <button type="button" className="btn btn--outline btn--sm" aria-pressed={favoritesOnly} onClick={onToggleFavorites}>Favoris</button>
     </div>
   )
 }

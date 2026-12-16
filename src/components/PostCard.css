@@ -52,13 +52,18 @@
   overflow-wrap: anywhere; /* coupe les URL et mots très longs */
 }
 
-.post-body { display: grid; gap: var(--space-3); }
-
-.post-image {
-  display: block;
-  width: 100%;
-  max-height: 22rem;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  border-radius: var(--radius-md);
+.post-edit, .post-edit__buttons {
+  display: grid;
+  gap: var(--space-3);
 }
+
+.post-edit textarea {
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  resize: vertical;
+}
+
+.post-edit textarea[aria-invalid="true"] { border-color: var(--c-error); }
+.post-edit__buttons { display: flex; flex-wrap: wrap; }
