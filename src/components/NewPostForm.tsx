@@ -5,10 +5,11 @@ import { Field } from './Field'
 import './NewPostForm.css'
 
 interface NewPostFormProps {
-  onCreate: (content: string) => void
+  onCreate: (content: string) => Promise<void>
+  pending: boolean
 }
 
-export function NewPostForm({ onCreate }: NewPostFormProps) {
+export function NewPostForm({ onCreate, pending }: NewPostFormProps) {
   const [content, setContent] = useState('')
   const [error, setError] = useState<string | null>(null)
   const fieldId = useId()
@@ -22,7 +23,8 @@ export function NewPostForm({ onCreate }: NewPostFormProps) {
     ? `${-remaining} caractère${remaining === -1 ? '' : 's'} en trop`
     : `${remaining} caractère${remaining === 1 ? ' restant' : 's restants'}`
 
-  function publish() {
+  async function publish() {
+    if (pending) return
     const result = PostSchema.safeParse({ content })
 
     if (!result.success) {
@@ -30,20 +32,24 @@ export function NewPostForm({ onCreate }: NewPostFormProps) {
       return
     }
 
-    onCreate(result.data.content)
-    setContent('')
-    setError(null)
+    try {
+      await onCreate(result.data.content)
+      setContent('')
+      setError(null)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Publication impossible')
+    }
   }
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    publish()
+    void publish()
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) {
       event.preventDefault()
-      if (!event.repeat) publish()
+      if (!event.repeat) void publish()
     }
   }
 
@@ -53,6 +59,7 @@ export function NewPostForm({ onCreate }: NewPostFormProps) {
         <textarea
           id={fieldId}
           rows={3}
+          disabled={pending}
           value={content}
           aria-invalid={error !== null}
           aria-describedby={error ? `${hintId} ${counterId} ${errorId}` : `${hintId} ${counterId}`}
@@ -65,7 +72,7 @@ export function NewPostForm({ onCreate }: NewPostFormProps) {
       </Field>
       <div className="post-form__footer">
         <span id={counterId} className={`post-form__counter ${counterTone}`}>{counterText}</span>
-        <button className="btn btn--primary" type="submit" disabled={!content.trim()}>Poster</button>
+        <button className="btn btn--primary" type="submit" disabled={pending || !content.trim()}>{pending ? 'Envoi…' : 'Poster'}</button>
       </div>
     </form>
   )
