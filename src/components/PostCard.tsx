@@ -7,7 +7,7 @@ import './PostCard.css'
 
 interface PostCardProps {
   post: Post
-  onToggleLike: () => void
+  onToggleLike?: () => void
   onDelete?: () => void
 }
 

@@ -8,8 +8,8 @@ interface FeedProps {
   query: string
   currentUserId: string
   toolbar: ReactNode
-  onToggleLike: (postId: string) => void
-  onDelete: (postId: string) => void
+  onToggleLike?: (postId: string) => void
+  onDelete?: (postId: string) => void
 }
 
 export function Feed({ posts, query, currentUserId, toolbar, onToggleLike, onDelete }: FeedProps) {
@@ -23,8 +23,8 @@ export function Feed({ posts, query, currentUserId, toolbar, onToggleLike, onDel
           <PostCard
             key={post.id}
             post={post}
-            onToggleLike={() => onToggleLike(post.id)}
-            onDelete={post.author.id === currentUserId ? () => onDelete(post.id) : undefined}
+            onToggleLike={onToggleLike && (() => onToggleLike(post.id))}
+            onDelete={onDelete && post.author.id === currentUserId ? () => onDelete(post.id) : undefined}
           />
         ))}
     </section>
