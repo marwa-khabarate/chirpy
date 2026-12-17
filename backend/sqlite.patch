@@ -1,0 +1,418 @@
+diff --git a/.env.example b/.env.example
+index a453d26..5fc0353 100644
+--- a/.env.example
++++ b/.env.example
+@@ -2 +2,2 @@ PORT=3001
+-JWT_SECRET=chirpy-dev-secret-change-me
++# JWT_SECRET=
++# DATABASE_PATH=./data/chirpy.sqlite
+diff --git a/.gitignore b/.gitignore
+index c744b43..10e2f80 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -5,0 +6,2 @@ dist/
++
++/data/
+diff --git a/package-lock.json b/package-lock.json
+index a9d8133..f7d7cd7 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -20 +20 @@
+-        "@types/node": "^20.14.0",
++        "@types/node": "^24.19.5",
+@@ -22,0 +23,3 @@
++      },
++      "engines": {
++        "node": ">=24"
+@@ -557,3 +560,3 @@
+-      "version": "20.19.39",
+-      "resolved": "https://registry.npmjs.org/@types/node/-/node-20.19.39.tgz",
+-      "integrity": "sha512-orrrD74MBUyK8jOAD/r0+lfa1I2MO6I+vAkmAWzMYbCcgrN4lCrmK52gRFQq/JRxfYPfonkr4b0jcY7Olqdqbw==",
++      "version": "24.19.5",
++      "resolved": "https://registry.npmmirror.com/@types/node/-/node-24.19.5.tgz",
++      "integrity": "sha512-ec/rFZqAUZi/EC7ULlCz+5PA1LhVyJRuKosNWxIwxqmTBl2s3HrNfHePxJboPKzzjPl4POoSp1b0bSyrjz2sRQ==",
+@@ -563 +566 @@
+-        "undici-types": "~6.21.0"
++        "undici-types": ">=7.24.0 <7.24.7"
+@@ -1657,3 +1660,3 @@
+-      "version": "6.21.0",
+-      "resolved": "https://registry.npmjs.org/undici-types/-/undici-types-6.21.0.tgz",
+-      "integrity": "sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==",
++      "version": "7.24.6",
++      "resolved": "https://registry.npmmirror.com/undici-types/-/undici-types-7.24.6.tgz",
++      "integrity": "sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg==",
+diff --git a/package.json b/package.json
+index 396acb9..d3c1f50 100644
+--- a/package.json
++++ b/package.json
+@@ -23 +23 @@
+-    "@types/node": "^20.14.0",
++    "@types/node": "^24.19.5",
+@@ -25,0 +26,3 @@
++  },
++  "engines": {
++    "node": ">=24"
+diff --git a/src/data/passwords.ts b/src/data/passwords.ts
+new file mode 100644
+index 0000000..56b604a
+--- /dev/null
++++ b/src/data/passwords.ts
+@@ -0,0 +1,18 @@
++import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
++
++const KEY_BYTES = 64;
++
++export function hashPassword(password: string): string {
++  const salt = randomBytes(16);
++  const hash = scryptSync(password, salt, KEY_BYTES);
++  return `${salt.toString("hex")}:${hash.toString("hex")}`;
++}
++
++export function matchesPassword(password: string, stored: string): boolean {
++  const [saltHex, hashHex] = stored.split(":");
++  if (!saltHex || !hashHex) return false;
++  const salt = Buffer.from(saltHex, "hex");
++  const hash = Buffer.from(hashHex, "hex");
++  if (salt.length !== 16 || hash.length !== KEY_BYTES) return false;
++  return timingSafeEqual(hash, scryptSync(password, salt, KEY_BYTES));
++}
+diff --git a/src/data/seed.ts b/src/data/seed.ts
+index 5f4b7ce..3a1dd04 100644
+--- a/src/data/seed.ts
++++ b/src/data/seed.ts
+@@ -3,0 +4 @@ import { store } from "./store.js";
++import { hashPassword } from "./passwords.js";
+@@ -5,3 +5,0 @@ import { store } from "./store.js";
+-function hash(password: string): string {
+-  return crypto.createHash("sha256").update(password).digest("hex");
+-}
+@@ -13 +11 @@ function makeUser(username: string, password: string, displayName: string, bio:
+-    passwordHash: hash(password),
++    passwordHash: hashPassword(password),
+@@ -26,5 +24 @@ function daysAgo(n: number): string {
+-export function seed(): void {
+-  store.users.clear();
+-  store.usersByUsername.clear();
+-  store.posts.clear();
+-
++function seedDemoData(): void {
+@@ -41,2 +35 @@ export function seed(): void {
+-    store.users.set(u.id, u);
+-    store.usersByUsername.set(u.username, u.id);
++    if (!store.createUser(u)) throw new Error("Compte de démonstration déjà présent");
+@@ -140 +133 @@ export function seed(): void {
+-    store.posts.set(id, { id, ...p });
++    store.createPost({ id, ...p });
+@@ -144 +137,5 @@ export function seed(): void {
+-  console.log(`[seed] ${store.users.size} users, ${store.posts.size} posts chargés.`);
++  console.log(`[seed] 3 utilisateurs et ${posts.length} publications ajoutés.`);
++}
++
++export function seed(): void {
++  store.seedOnce(seedDemoData);
+diff --git a/src/data/store.ts b/src/data/store.ts
+index cfe7a32..33abb7b 100644
+--- a/src/data/store.ts
++++ b/src/data/store.ts
+@@ -0,0 +1,5 @@
++import { randomBytes } from "node:crypto";
++import { mkdirSync } from "node:fs";
++import { dirname, resolve } from "node:path";
++import { DatabaseSync } from "node:sqlite";
++import { fileURLToPath } from "node:url";
+@@ -3,4 +8,35 @@ import type { Post, User } from "../types.js";
+-export interface Store {
+-  users: Map<string, User>;
+-  usersByUsername: Map<string, string>;
+-  posts: Map<string, Post>;
++const databasePath = process.env.DATABASE_PATH ?? fileURLToPath(new URL("../../data/chirpy.sqlite", import.meta.url));
++if (databasePath !== ":memory:") mkdirSync(dirname(resolve(databasePath)), { recursive: true });
++
++const database = new DatabaseSync(databasePath);
++database.exec(`
++  PRAGMA busy_timeout = 5000;
++  PRAGMA foreign_keys = ON;
++
++  CREATE TABLE IF NOT EXISTS users (
++    id TEXT PRIMARY KEY,
++    username TEXT NOT NULL COLLATE NOCASE UNIQUE,
++    passwordHash TEXT NOT NULL,
++    displayName TEXT NOT NULL,
++    bio TEXT NOT NULL,
++    createdAt TEXT NOT NULL
++  );
++
++  CREATE TABLE IF NOT EXISTS posts (
++    id TEXT PRIMARY KEY,
++    authorId TEXT NOT NULL REFERENCES users(id),
++    content TEXT NOT NULL,
++    createdAt TEXT NOT NULL,
++    likedBy TEXT NOT NULL DEFAULT '[]',
++    favoritedBy TEXT NOT NULL DEFAULT '[]'
++  );
++
++  CREATE TABLE IF NOT EXISTS settings (
++    key TEXT PRIMARY KEY,
++    value TEXT NOT NULL
++  );
++`);
++
++interface PostRow extends Omit<Post, "likedBy" | "favoritedBy"> {
++  likedBy: string;
++  favoritedBy: string;
+@@ -9 +45 @@ export interface Store {
+-export function createStore(): Store {
++function decodePost(row: PostRow): Post {
+@@ -11,3 +47,3 @@ export function createStore(): Store {
+-    users: new Map(),
+-    usersByUsername: new Map(),
+-    posts: new Map(),
++    ...row,
++    likedBy: JSON.parse(row.likedBy) as string[],
++    favoritedBy: JSON.parse(row.favoritedBy) as string[],
+@@ -17 +53,101 @@ export function createStore(): Store {
+-export const store = createStore();
++function transaction<T>(action: () => T): T {
++  database.exec("BEGIN IMMEDIATE");
++  try {
++    const result = action();
++    database.exec("COMMIT");
++    return result;
++  } catch (error) {
++    database.exec("ROLLBACK");
++    throw error;
++  }
++}
++
++const findUser = database.prepare("SELECT * FROM users WHERE id = ?");
++const findUsername = database.prepare("SELECT * FROM users WHERE username = ?");
++const insertUser = database.prepare(`
++  INSERT INTO users (id, username, passwordHash, displayName, bio, createdAt)
++  VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(username) DO NOTHING
++`);
++const listPosts = database.prepare("SELECT * FROM posts ORDER BY createdAt DESC, rowid ASC");
++const findPost = database.prepare("SELECT * FROM posts WHERE id = ?");
++const insertPost = database.prepare(`
++  INSERT INTO posts (id, authorId, content, createdAt, likedBy, favoritedBy) VALUES (?, ?, ?, ?, ?, ?)
++`);
++const updateContent = database.prepare("UPDATE posts SET content = ? WHERE id = ?");
++const deletePost = database.prepare("DELETE FROM posts WHERE id = ?");
++const updateReactions = {
++  likedBy: database.prepare("UPDATE posts SET likedBy = ? WHERE id = ?"),
++  favoritedBy: database.prepare("UPDATE posts SET favoritedBy = ? WHERE id = ?"),
++};
++const findSetting = database.prepare("SELECT value FROM settings WHERE key = ?");
++const insertSetting = database.prepare("INSERT INTO settings (key, value) VALUES (?, ?)");
++
++function getPost(id: string): Post | undefined {
++  const row = findPost.get(id) as PostRow | undefined;
++  return row && decodePost(row);
++}
++
++export const store = {
++  getUser(id: string): User | undefined {
++    return findUser.get(id) as User | undefined;
++  },
++
++  getUserByUsername(username: string): User | undefined {
++    return findUsername.get(username) as User | undefined;
++  },
++
++  createUser(user: User): boolean {
++    return insertUser.run(user.id, user.username, user.passwordHash, user.displayName, user.bio, user.createdAt).changes === 1;
++  },
++
++  getPost,
++
++  listPosts(): Post[] {
++    return (listPosts.all() as unknown as PostRow[]).map(decodePost);
++  },
++
++  createPost(post: Post): void {
++    insertPost.run(post.id, post.authorId, post.content, post.createdAt,
++      JSON.stringify(post.likedBy), JSON.stringify(post.favoritedBy ?? []));
++  },
++
++  editPost(id: string, content: string): Post | undefined {
++    return transaction(() => {
++      updateContent.run(content, id);
++      return getPost(id);
++    });
++  },
++
++  deletePost(id: string): boolean {
++    return deletePost.run(id).changes === 1;
++  },
++
++  toggleReaction(id: string, field: keyof typeof updateReactions, userId: string): Post | undefined {
++    return transaction(() => {
++      const post = getPost(id);
++      if (!post) return undefined;
++      const ids = post[field] ?? [];
++      const next = ids.includes(userId) ? ids.filter((value) => value !== userId) : [...ids, userId];
++      updateReactions[field].run(JSON.stringify(next), id);
++      return { ...post, [field]: next };
++    });
++  },
++
++  seedOnce(action: () => void): void {
++    transaction(() => {
++      if (findSetting.get("seeded")) return;
++      action();
++      insertSetting.run("seeded", "true");
++    });
++  },
++
++  getSigningSecret(): string {
++    return transaction(() => {
++      const saved = findSetting.get("jwt_secret") as { value: string } | undefined;
++      if (saved) return saved.value;
++      const secret = randomBytes(48).toString("hex");
++      insertSetting.run("jwt_secret", secret);
++      return secret;
++    });
++  },
++};
+diff --git a/src/middleware/auth.ts b/src/middleware/auth.ts
+index b075020..2651599 100644
+--- a/src/middleware/auth.ts
++++ b/src/middleware/auth.ts
+@@ -2,0 +3 @@ import jwt from "jsonwebtoken";
++import { store } from "../data/store.js";
+@@ -11 +12 @@ declare module "express-serve-static-core" {
+-const SECRET = process.env.JWT_SECRET ?? "chirpy-dev-secret-change-me";
++const SECRET = process.env.JWT_SECRET || store.getSigningSecret();
+@@ -21,2 +22,4 @@ export function optionalAuth(req: Request, _res: Response, next: NextFunction):
+-    const payload = jwt.verify(token, SECRET) as AuthPayload;
+-    req.auth = payload;
++    const payload = jwt.verify(token, SECRET);
++    if (typeof payload !== "string" && typeof payload.sub === "string" && typeof payload.username === "string") {
++      req.auth = { sub: payload.sub, username: payload.username };
++    }
+@@ -25,0 +29 @@ export function optionalAuth(req: Request, _res: Response, next: NextFunction):
++  if (req.auth && !store.getUser(req.auth.sub)) delete req.auth;
+diff --git a/src/routes/auth.ts b/src/routes/auth.ts
+index 2d19357..4bd3204 100644
+--- a/src/routes/auth.ts
++++ b/src/routes/auth.ts
+@@ -4,0 +5 @@ import { store } from "../data/store.js";
++import { hashPassword, matchesPassword } from "../data/passwords.js";
+@@ -10,3 +10,0 @@ const router = Router();
+-function hash(password: string): string {
+-  return crypto.createHash("sha256").update(password).digest("hex");
+-}
+@@ -37,4 +34,0 @@ router.post("/register", (req, res) => {
+-  if (store.usersByUsername.has(username.toLowerCase())) {
+-    res.status(409).json({ error: "Nom d'utilisateur déjà pris" });
+-    return;
+-  }
+@@ -44 +38 @@ router.post("/register", (req, res) => {
+-    passwordHash: hash(password),
++    passwordHash: hashPassword(password),
+@@ -49,2 +43,4 @@ router.post("/register", (req, res) => {
+-  store.users.set(user.id, user);
+-  store.usersByUsername.set(user.username, user.id);
++  if (!store.createUser(user)) {
++    res.status(409).json({ error: "Nom d'utilisateur déjà pris" });
++    return;
++  }
+@@ -62,3 +58,2 @@ router.post("/login", (req, res) => {
+-  const userId = store.usersByUsername.get(username.toLowerCase());
+-  const user = userId ? store.users.get(userId) : undefined;
+-  if (!user || user.passwordHash !== hash(password)) {
++  const user = store.getUserByUsername(username);
++  if (!user || !matchesPassword(password, user.passwordHash)) {
+@@ -73 +68 @@ router.get("/me", optionalAuth, requireAuth, (req, res) => {
+-  const user = store.users.get(req.auth!.sub);
++  const user = store.getUser(req.auth!.sub);
+diff --git a/src/routes/posts.ts b/src/routes/posts.ts
+index 89d7ac9..d2e2484 100644
+--- a/src/routes/posts.ts
++++ b/src/routes/posts.ts
+@@ -20,2 +20 @@ router.get("/", optionalAuth, (req, res) => {
+-  const posts = Array.from(store.posts.values())
+-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
++  const posts = store.listPosts()
+@@ -23 +22 @@ router.get("/", optionalAuth, (req, res) => {
+-      const author = store.users.get(p.authorId);
++      const author = store.getUser(p.authorId);
+@@ -33 +32 @@ router.get("/:id", optionalAuth, (req, res) => {
+-  const post = store.posts.get(req.params.id);
++  const post = store.getPost(req.params.id);
+@@ -38 +37 @@ router.get("/:id", optionalAuth, (req, res) => {
+-  const author = store.users.get(post.authorId);
++  const author = store.getUser(post.authorId);
+@@ -53 +52 @@ router.post("/", optionalAuth, requireAuth, (req, res) => {
+-  const author = store.users.get(authorId);
++  const author = store.getUser(authorId);
+@@ -65 +64 @@ router.post("/", optionalAuth, requireAuth, (req, res) => {
+-  store.posts.set(post.id, post);
++  store.createPost(post);
+@@ -70 +69 @@ router.post("/:id/like", optionalAuth, requireAuth, (req, res) => {
+-  const post = store.posts.get(req.params.id);
++  const post = store.getPost(req.params.id);
+@@ -75 +74 @@ router.post("/:id/like", optionalAuth, requireAuth, (req, res) => {
+-  const author = store.users.get(post.authorId);
++  const author = store.getUser(post.authorId);
+@@ -81,5 +80,4 @@ router.post("/:id/like", optionalAuth, requireAuth, (req, res) => {
+-  const idx = post.likedBy.indexOf(userId);
+-  if (idx >= 0) {
+-    post.likedBy.splice(idx, 1);
+-  } else {
+-    post.likedBy.push(userId);
++  const updated = store.toggleReaction(post.id, "likedBy", userId);
++  if (!updated) {
++    res.status(404).json({ error: "Post introuvable" });
++    return;
+@@ -87 +85 @@ router.post("/:id/like", optionalAuth, requireAuth, (req, res) => {
+-  res.json(toPostView(post, author, userId));
++  res.json(toPostView(updated, author, userId));
+@@ -90 +87,0 @@ router.post("/:id/like", optionalAuth, requireAuth, (req, res) => {
+-
+@@ -92 +89 @@ function findOwnedPost(req: Request, res: Response) {
+-  const post = store.posts.get(req.params.id);
++  const post = store.getPost(req.params.id);
+@@ -113 +110 @@ router.patch("/:id", optionalAuth, requireAuth, (req, res) => {
+-  const author = store.users.get(post.authorId);
++  const author = store.getUser(post.authorId);
+@@ -118,2 +115,6 @@ router.patch("/:id", optionalAuth, requireAuth, (req, res) => {
+-  post.content = parsed.data.content;
+-  res.json(toPostView(post, author, req.auth?.sub));
++  const updated = store.editPost(post.id, parsed.data.content);
++  if (!updated) {
++    res.status(404).json({ error: "Post introuvable" });
++    return;
++  }
++  res.json(toPostView(updated, author, req.auth?.sub));
+@@ -126 +127,4 @@ router.delete("/:id", optionalAuth, requireAuth, (req, res) => {
+-  store.posts.delete(post.id);
++  if (!store.deletePost(post.id)) {
++    res.status(404).json({ error: "Post introuvable" });
++    return;
++  }
+@@ -131 +135 @@ router.post("/:id/favorite", optionalAuth, requireAuth, (req, res) => {
+-  const post = store.posts.get(req.params.id);
++  const post = store.getPost(req.params.id);
+@@ -136 +140 @@ router.post("/:id/favorite", optionalAuth, requireAuth, (req, res) => {
+-  const author = store.users.get(post.authorId);
++  const author = store.getUser(post.authorId);
+@@ -143,6 +147,6 @@ router.post("/:id/favorite", optionalAuth, requireAuth, (req, res) => {
+-  const favorites = post.favoritedBy ?? [];
+-  post.favoritedBy = favorites.includes(userId)
+-    ? favorites.filter((id) => id !== userId)
+-    : [...favorites, userId];
+-
+-  res.json(toPostView(post, author, userId));
++  const updated = store.toggleReaction(post.id, "favoritedBy", userId);
++  if (!updated) {
++    res.status(404).json({ error: "Post introuvable" });
++    return;
++  }
++  res.json(toPostView(updated, author, userId));
+diff --git a/src/routes/users.ts b/src/routes/users.ts
+index 751dac0..44c8926 100644
+--- a/src/routes/users.ts
++++ b/src/routes/users.ts
+@@ -8 +8 @@ router.get("/:id", (req, res) => {
+-  const user = store.users.get(req.params.id);
++  const user = store.getUser(req.params.id);
