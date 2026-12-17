@@ -6,7 +6,8 @@ import { Layout } from './components/Layout'
 import { NewPostForm } from './components/NewPostForm'
 import { Sidebar } from './components/Sidebar'
 import { useCreatePost } from './hooks/useCreatePost'
-import { useCurrentUser } from './hooks/useCurrentUser'
+import { AuthProvider } from './context/AuthProvider'
+import { useAuth } from './context/AuthContext'
 import { usePosts } from './hooks/usePosts'
 import { useToggleLike } from './hooks/useToggleLike'
 import type { Post, SortMode } from './types'
@@ -15,9 +16,9 @@ function newestFirst(first: Post, second: Post) {
   return Date.parse(second.createdAt) - Date.parse(first.createdAt)
 }
 
-function App() {
+function FeedView() {
   const { data: posts = [], isPending, error, refetch } = usePosts()
-  const { data: user, error: sessionError } = useCurrentUser()
+  const { user } = useAuth()
   const creation = useCreatePost()
   const like = useToggleLike()
   const [query, setQuery] = useState('')
@@ -50,8 +51,6 @@ function App() {
       header={<Header followingCount={followingIds.length} />}
       sidebar={<Sidebar users={suggestions} followingIds={followingIds} onToggleFollow={toggleFollow} />}
     >
-      {sessionError && <p role="alert">Session de développement : {sessionError.message}</p>}
-      {!import.meta.env.VITE_DEV_TOKEN && <p role="status">Configurez VITE_DEV_TOKEN pour publier et réagir.</p>}
       {user && <NewPostForm onCreate={createPost} pending={creation.isPending} />}
       {like.error && <p role="alert">{like.error.message}</p>}
       {isPending && <p role="status">Chargement…</p>}
@@ -84,4 +83,6 @@ function App() {
   )
 }
 
-export default App
+export default function App() {
+  return <AuthProvider><FeedView /></AuthProvider>
+}
