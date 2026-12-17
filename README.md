@@ -1,37 +1,36 @@
-# Chirpy · TP 3
+# Chirpy · TP4
 
-Chirpy utilise le backend Express du cours. Le tag `jour-2` correspond à la version du TP2. L’historique de `tp3` contient d’abord le hook avec `useEffect` et `AbortController`, puis la migration vers TanStack Query.
+Le TP4 du module 5 ajoute React Router et l’authentification au projet du TP3. Le tag `jour-3` repère le point de départ.
 
-## Lancer le backend
+- `/feed` affiche le fil pour les comptes connectés.
+- `/login` et `/register` permettent d’ouvrir une session.
+- `/profile/:username` affiche les publications et les statistiques du profil.
+- La session est vérifiée auprès du serveur au rechargement. Le cache des publications est vidé à chaque changement de compte.
 
-Depuis le dossier qui contient `chirpy/`, dans PowerShell.
+## Démarrer en local
+
+Depuis le dossier qui contient `chirpy/`, préparer le backend du cours dans un dossier voisin. Si le patch du TP3 y est déjà appliqué, lancer directement le backend.
 
 ```powershell
 git clone https://github.com/REACT2627/backend.git chirpy-backend
 cd chirpy-backend
 git switch --detach decbe63bc20b2cf119942111809790fe28feb388
-git apply --check --unidiff-zero ../chirpy/backend/tp3.patch
 git apply --unidiff-zero ../chirpy/backend/tp3.patch
 npm ci
 $env:DELAY_MS = '400'
 npm run dev
 ```
 
-Le patch ajoute `PATCH /posts/:id`, `DELETE /posts/:id` et `POST /posts/:id/favorite`. L’édition et la suppression vérifient côté serveur que le compte connecté est l’auteur. Les favoris sont propres à chaque compte.
-
-## Lancer le frontend
-
-Depuis `chirpy/`, dans un autre terminal PowerShell. Le compte ci-dessous est le compte de développement fourni avec le backend du cours.
+Dans un autre terminal, depuis `chirpy/` avec Node 22.22 ou plus récent.
 
 ```powershell
-$session = Invoke-RestMethod -Method Post -Uri http://localhost:3001/auth/login -ContentType 'application/json' -Body '{"username":"alice","password":"alice123"}'
-Set-Content -Path .env.local -Encoding utf8 -Value @('VITE_API_URL=http://localhost:3001', ('VITE_DEV_TOKEN=' + $session.token))
+Copy-Item .env.example .env.local
 npm ci
 npm run dev -- --strictPort
 ```
 
-Ouvrir [Chirpy](http://localhost:5173/). Relancer Vite après une modification de `.env.local`. Les vérifications du frontend s’exécutent avec `npm run build` et `npm run lint`.
+Ouvrir [Chirpy](http://localhost:5173/). Les comptes de démonstration du backend incluent `alice` / `alice123` et `bob` / `bob123`. On peut aussi créer un compte depuis l’application. Le backend garde ses données en mémoire, y compris les comptes inscrits pendant la session de test.
 
-Les créations, likes, éditions, suppressions et favoris sont conservés quand on recharge la page. Le backend du cours garde ses données en mémoire et recharge ses données de démonstration au redémarrage. La recherche, le tri et le filtre Favoris sont calculés à partir du fil récupéré. Les abonnements du TP2 restent locaux à la page.
+Les vérifications se lancent avec `npm run build` et `npm run lint`.
 
-[Énoncé du TP3](https://github.com/REACT2627/tp3_effects) · [Backend du cours](https://github.com/REACT2627/backend)
+[Énoncé du TP4](https://github.com/REACT2627/tp4) · [Backend du cours](https://github.com/REACT2627/backend)

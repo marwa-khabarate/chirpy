@@ -48,3 +48,6 @@
   font-size: 14px;
   color: var(--c-text-muted);
 }
+
+.user-row__name { color: inherit; text-decoration: none; }
+.user-row__name:hover { text-decoration: underline; }

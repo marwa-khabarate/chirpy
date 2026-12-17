@@ -1,0 +1,19 @@
+.profile {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+  padding: var(--space-5);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+  overflow-wrap: anywhere;
+}
+
+.profile__identity {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.profile__handle,
+.profile__stats { color: var(--c-text-muted); }

@@ -13,7 +13,7 @@ export function Header() {
         {user && (
           <>
             <NavLink to="/feed">Fil</NavLink>
-            <span>@{user.username}</span>
+            <NavLink to={`/profile/${encodeURIComponent(user.username)}`}>@{user.username}</NavLink>
             <button type="button" className="btn btn--outline btn--sm" onClick={logout}>Déconnexion</button>
           </>
         )}

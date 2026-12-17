@@ -67,3 +67,6 @@
 
 .post-edit textarea[aria-invalid="true"] { border-color: var(--c-error); }
 .post-edit__buttons { display: flex; flex-wrap: wrap; }
+
+.post-card__name { color: inherit; text-decoration: none; }
+.post-card__name:hover { text-decoration: underline; }
