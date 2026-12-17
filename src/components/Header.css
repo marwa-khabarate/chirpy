@@ -23,15 +23,19 @@
   line-height: 1.2;
 }
 
-.header__tagline {
-  font-size: 14px;
-  color: var(--c-text-muted);
-}
-
 .header { flex-wrap: wrap; }
 
-.header__following {
+
+.header__logo { text-decoration: none; }
+.header__nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
   margin-inline-start: auto;
-  color: var(--c-text-muted);
-  font-size: 0.875rem;
+}
+.header__nav a { color: var(--c-accent); text-decoration: none; }
+.header__nav a.active { text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 460px) {
+  .header__nav { width: 100%; margin-inline-start: 0; }
 }

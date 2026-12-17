@@ -17,3 +17,5 @@
   font-weight: 500;
   color: var(--c-text);
 }
+
+.feed-following { margin-bottom: var(--space-3); color: var(--c-text-muted); font-size: 0.875rem; }
